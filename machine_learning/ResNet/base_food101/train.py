@@ -69,14 +69,14 @@ def main():
         transforms.RandomRotation(10),
         transforms.ColorJitter(brightness = 0.2 , contrast = 0.2),
         transforms.ToTensor(),
-        transforms.Normalize((0.545, 0.445, 0.344), (0.229, 0.226, 0.225))
+        transforms.Normalize((0.5593, 0.4436, 0.3269), (0.2580, 0.2629, 0.2657))
     ])
 
     val_transform = transforms.Compose([
         transforms.Resize(256),
         transforms.CenterCrop(224),
         transforms.ToTensor(),
-        transforms.Normalize((0.545, 0.445, 0.344), (0.229, 0.226, 0.225))
+        transforms.Normalize((0.5593, 0.4436, 0.3269), (0.2580, 0.2629, 0.2657))
     ])
 
     train_root = ("/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/test")

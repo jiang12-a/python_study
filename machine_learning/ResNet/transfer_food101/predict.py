@@ -11,7 +11,7 @@ transform = transforms.Compose([
     transforms.Resize(256),
     transforms.CenterCrop(224),
     transforms.ToTensor(),
-    transforms.Normalize(mean = [0.545, 0.445, 0.344], std = [0.229, 0.226, 0.225])
+    transforms.Normalize((0.5593, 0.4436, 0.3269), (0.2580, 0.2629, 0.2657))
 ])
 
 def get_classes(json_file):
@@ -27,7 +27,7 @@ def get_classes(json_file):
 model = models.resnet50(weights = None)
 num_ftrs = model.fc.in_features
 model.fc = nn.Linear(num_ftrs, 101)
-checkpoint = torch.load(r"/machine_learning/ResNet/transfer_food101/best.pth", map_location ="mps")
+checkpoint = torch.load(r"/Users/j/Desktop/python_study/machine_learning/ResNet/transfer_food101/best.pth", map_location = "mps")
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
 
