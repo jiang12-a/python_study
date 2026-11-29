@@ -856,6 +856,30 @@
 # plt.axis("off")
 # plt.show()
 
-import torch
-print(torch.__version__)
-print(torch.cuda.is_available())
+import pyautogui
+import time
+import pyperclip
+import random
+
+text = ["写着玩", "python运行"]
+
+delay_start = 10
+print(f"脚本将在 {delay_start} 秒后开始运行")
+for i in range(delay_start, 0, -1):
+    print(i)
+    time.sleep(1)
+
+for idx in range(10):
+    messages = text[idx % len(text)]
+    pyautogui.press("esc")
+    time.sleep(0.1)
+    pyperclip.copy(messages)
+    time.sleep(0.3)
+    pyautogui.keyDown("command")
+    time.sleep(0.15)
+    pyautogui.press("v")
+    time.sleep(0.1)
+    pyautogui.keyUp("command")
+    time.sleep(0.2)
+    pyautogui.press("enter")
+    time.sleep(random.uniform(0.1, 0.5))

@@ -6,7 +6,7 @@ from torchvision import transforms
 from model import ResNet
 
 
-BASE_DIR = r"D:\PyCharm\pychram\Python_Base_Study\machine_learning\ResNet"
+BASE_DIR = r"/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101"
 WEIGHTS_PATH = os.path.join(BASE_DIR, "best.pth")
 TRAIN_IMAGES_DIR = os.path.join(BASE_DIR, "Food101", "test", "images")
 TEST_FOLDER = os.path.join(BASE_DIR, "predict_folder")

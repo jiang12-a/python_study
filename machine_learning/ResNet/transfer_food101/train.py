@@ -4,12 +4,16 @@ import torch
 import time
 import torch.nn as nn
 import torch.optim as optim
+import torchvision.models as models
 from torchvision import transforms
 from torch.utils.data import Dataset, DataLoader
 from PIL import Image
-from model import ResNet
 
-log_path = r"D:\\PyCharm\\pychram\\Python_Base_Study\\machine_learning\\ResNet\\train_log.txt"
+device = torch.device("mps")
+
+log_path = r"/machine_learning/ResNet/transfer_food101/train_log.txt"
+save_path = r"/machine_learning/ResNet/transfer_food101/best.pth"
+
 
 class Food101Dataset(Dataset):
     def __init__(self, root_dir, json_file, transform = None):
@@ -25,24 +29,18 @@ class Food101Dataset(Dataset):
 
         for item in data.get("images", []):
             file_name = item["file_name"]
-
-            # rsplit从右往左切，然后按照 "_" 将其换成两个字符串
             cls_name = file_name.rsplit('_', 1)[0]
-
-            # 拼接完整图片路径：root_dir + /images/ + 文件名
             img_path = os.path.join(root_dir, "images", file_name)
-
             self.image_paths.append(img_path)
             self.labels.append(cls_name)
 
-        unique_classes = sorted(list(set(self.labels)))     #set()自动去重
-        for i, cls_name in enumerate(unique_classes):   #enumerate()将列表中每个元素及其索引返回
+        unique_classes = sorted(list(set(self.labels)))
+        for i, cls_name in enumerate(unique_classes):
             self.class_to_idx[cls_name] = i
         self.classes = unique_classes
 
         for cls_name in self.labels:
-            number = self.class_to_idx[cls_name]
-            new_labels.append(number)
+            new_labels.append(self.class_to_idx[cls_name])
         self.labels = new_labels
 
     def __len__(self):
@@ -56,65 +54,81 @@ class Food101Dataset(Dataset):
             img = self.transform(img)
         return img, label
 
-def main():
 
+def main():
     with open(log_path, "w", encoding = "utf-8") as f:
-        f.write(f"训练开始时间：{time.strftime('%Y-%m-%d %H:%M:%S')} ")
+        f.write(f"训练开始时间：{time.strftime('%Y-%m-%d %H:%M:%S')}\n")
 
     train_transform = transforms.Compose([
-        transforms.Resize(256),  # 短边变 256，长边等比例缩小
-        transforms.RandomCrop(224),  #随机裁剪 224x224，能增强泛化能力
+        transforms.Resize(256),
+        transforms.RandomCrop(224),
         transforms.RandomHorizontalFlip(),
         transforms.RandomRotation(10),
-        transforms.ColorJitter(brightness = 0.2 , contrast = 0.2),
+        transforms.ColorJitter(brightness = 0.2, contrast = 0.2),
         transforms.ToTensor(),
         transforms.Normalize((0.545, 0.445, 0.344), (0.229, 0.226, 0.225))
     ])
 
     val_transform = transforms.Compose([
         transforms.Resize(256),
-        transforms.RandomCrop(224),
+        transforms.CenterCrop(224),
         transforms.ToTensor(),
         transforms.Normalize((0.545, 0.445, 0.344), (0.229, 0.226, 0.225))
     ])
 
-    train_root = ("D:\\PyCharm\\pychram\\Python_Base_Study\\machine_learning\\ResNet\\Food101\\test")
-    train_json = ("D:\\PyCharm\\pychram\\Python_Base_Study\\machine_learning\\ResNet\\Food101\\test\\test.json")
-    val_root = ("D:\\PyCharm\\pychram\\Python_Base_Study\\machine_learning\\ResNet\\Food101\\val")
-    val_json = ("D:\\PyCharm\\pychram\\Python_Base_Study\\machine_learning\\ResNet\\Food101\\val\\val.json")
+    train_root = "/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/test"
+    train_json = "/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/test/test.json"
+    val_root = "/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/val"
+    val_json = "/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/val/val.json"
 
-    train_dataset = Food101Dataset(root_dir = train_root , json_file = train_json , transform = train_transform)
-    val_dataset = Food101Dataset(root_dir = val_root , json_file = val_json , transform = val_transform)
+    train_dataset = Food101Dataset(root_dir = train_root, json_file = train_json, transform = train_transform)
+    val_dataset = Food101Dataset(root_dir = val_root, json_file = val_json, transform = val_transform)
 
-    train_loader = DataLoader(train_dataset , batch_size = 32 , shuffle = True)
-    val_loader = DataLoader(val_dataset , batch_size = 32 , shuffle = False)
+    train_loader = DataLoader(train_dataset, batch_size = 32, shuffle = True)
+    val_loader = DataLoader(val_dataset, batch_size = 32, shuffle = False)
 
-    model = ResNet(num_classes = 101)
+    model = models.resnet50(weights = models.ResNet50_Weights.DEFAULT)
+
+    for param in model.parameters():
+        param.requires_grad = False
+    num_ftrs = model.fc.in_features
+    model.fc = nn.Linear(num_ftrs, 101)
+    model = model.to(device)
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = optim.SGD(model.parameters(), lr = 0.05, momentum = 0.9)
+
+    epochs = 60
+    freeze_epochs = 5
+    optimizer = optim.Adam(model.fc.parameters(), lr = 1e-3)
 
     best_acc = 0.0
-    epochs = 60
 
     for epoch in range(epochs):
+        if epoch == freeze_epochs:
+            for param in model.parameters():
+                param.requires_grad = True
+            optimizer = optim.Adam(model.parameters(), lr = 1e-4)
+            print("解冻骨干网络，进入全网络微调阶段")
+            with open(log_path, "a", encoding = "utf-8") as f:
+                f.write("解冻骨干网络，进入全网络微调阶段\n")
+
         model.train()
         total_loss = 0
         for img, label in train_loader:
+            img, label = img.to(device), label.to(device)
             optimizer.zero_grad()
             outputs = model(img)
             loss = criterion(outputs, label)
             loss.backward()
             optimizer.step()
-
             total_loss += loss.item()
 
-        # 验证阶段
         model.eval()
         correct = 0
         total = 0
         with torch.no_grad():
             for img, label in val_loader:
+                img, label = img.to(device), label.to(device)
                 outputs = model(img)
                 _, predicted = torch.max(outputs, dim = 1)
                 total += label.size(0)
@@ -133,7 +147,7 @@ def main():
                 "best_acc": best_acc,
                 "model_state_dict": model.state_dict()
             }
-            torch.save(save_dict, r"D:\\PyCharm\\pychram\\Python_Base_Study\\machine_learning\\ResNet\\best.pth")
+            torch.save(save_dict, save_path)
 
 if __name__ == '__main__':
     main()
