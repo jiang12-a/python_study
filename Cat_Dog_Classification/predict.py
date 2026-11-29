@@ -1,7 +1,6 @@
 import torch
 import torch.nn as nn
 from PIL import Image
-from envs.ml_env.Lib.fileinput import filename
 from torchvision import transforms
 import os
 import glob
