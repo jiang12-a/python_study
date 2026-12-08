@@ -9,7 +9,7 @@ from torch.utils.data import Dataset, DataLoader
 from PIL import Image
 from model import ResNet
 
-log_path = r"/machine_learning/ResNet/transfer_food101/train_log.txt"
+log_path = r"/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/train_log.txt"
 device = torch.device("mps")
 
 class Food101Dataset(Dataset):
@@ -27,10 +27,8 @@ class Food101Dataset(Dataset):
         for item in data.get("images", []):
             file_name = item["file_name"]
 
-            # rsplit从右往左切，然后按照 "_" 将其换成两个字符串
             cls_name = file_name.rsplit('_', 1)[0]
 
-            # 拼接完整图片路径：root_dir + /images/ + 文件名
             img_path = os.path.join(root_dir, "images", file_name)
 
             self.image_paths.append(img_path)
@@ -60,7 +58,7 @@ class Food101Dataset(Dataset):
 def main():
 
     with open(log_path, "w", encoding = "utf-8") as f:
-        f.write(f"训练开始时间：{time.strftime('%Y-%m-%d %H:%M:%S')} ")
+        f.write(f"训练开始时间：{time.strftime('%Y-%m-%d %H:%M:%S')}\n")
 
     train_transform = transforms.Compose([
         transforms.Resize(256),  # 短边变 256，长边等比例缩小
@@ -87,16 +85,16 @@ def main():
     train_dataset = Food101Dataset(root_dir = train_root , json_file = train_json , transform = train_transform)
     val_dataset = Food101Dataset(root_dir = val_root , json_file = val_json , transform = val_transform)
 
-    train_loader = DataLoader(train_dataset , batch_size = 32 , shuffle = True)
-    val_loader = DataLoader(val_dataset , batch_size = 32 , shuffle = False)
+    train_loader = DataLoader(train_dataset , batch_size = 64 , shuffle = True)
+    val_loader = DataLoader(val_dataset , batch_size = 64 , shuffle = False)
 
     model = ResNet(num_classes = 101).to(device)
 
     criterion = nn.CrossEntropyLoss()
-    optimizer = optim.Adam(model.parameters(), lr = 0.05)
+    optimizer = optim.Adam(model.parameters(), lr = 0.005)
 
     best_acc = 0.0
-    epochs = 60
+    epochs = 10
 
     for epoch in range(epochs):
         model.train()
@@ -136,7 +134,10 @@ def main():
                 "best_acc": best_acc,
                 "model_state_dict": model.state_dict()
             }
-            torch.save(save_dict, r"/machine_learning/ResNet/transfer_food101/best.pth")
+            torch.save(save_dict, r"/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/best.pth")
+
+    with open(log_path, "a", encoding = "utf-8") as f:
+        f.write(f"训练结束时间：{time.strftime('%Y-%m-%d %H:%M:%S')}\n最佳验证准确率：{best_acc:.4f}\n")
 
 if __name__ == '__main__':
     main()

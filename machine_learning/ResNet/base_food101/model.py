@@ -1,3 +1,4 @@
+import torch
 import torch.nn as nn
 import torch.nn.functional as F
 #前置层
@@ -76,4 +77,11 @@ class ResNet(nn.Module):
         x = self.classifier(x)
         return x
 
+
+if __name__ == "__main__":
+    model = ResNet(num_classes = 101).eval()
+    image = torch.randn(1, 3, 224, 224)
+    output = model(image)
+    print(output)
+    torch.onnx.export(model , image , "resnet34.onnx")
 
