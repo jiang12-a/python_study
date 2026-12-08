@@ -861,7 +861,7 @@ import time
 import pyperclip
 import random
 
-text = ["写着玩", "python运行"]
+text = ["我是李翔他爹", "老鼠屎"]
 
 delay_start = 10
 print(f"脚本将在 {delay_start} 秒后开始运行")
