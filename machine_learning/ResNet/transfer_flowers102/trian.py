@@ -65,7 +65,7 @@ def main():
     ])
 
 
-    data_root = r"/Users/j/Desktop/python_study/machine_learning/ResNet/transfer_learning/flowers102"
+    data_root = r"/Users/j/Desktop/python_study/machine_learning/ResNet/transfer_flowers102/flowers102"
 
     train_dataset = Flowers102Dataset(root_dir = data_root, list_file = "train_list.txt", transform = train_transform)
     val_dataset = Flowers102Dataset(root_dir = data_root, list_file = "val_list.txt", transform = val_transform)
