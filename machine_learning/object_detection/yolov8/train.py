@@ -8,7 +8,7 @@ def main():
     model = YOLO("yolov8n.pt")
 
     data_yaml_path = "/Users/j/Documents/object detection annotated dataset/cat/YOLODataset/dataset.yaml"
-    save_project_dir = "/Users/j/Desktop/python_study/machine_learning/object_detection/runs"
+    save_project_dir = "/machine_learning/object_detection/runs"
 
     results = model.train(
         data = data_yaml_path,

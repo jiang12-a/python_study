@@ -3,7 +3,7 @@ from ultralytics import YOLO
 
 
 def main():
-    model_path = "/Users/j/Desktop/python_study/machine_learning/object_detection/runs/cat_detector/weights/best.pt"
+    model_path = "/machine_learning/object_detection/runs/cat_detector/weights/best.pt"
 
     model = YOLO(model_path)
 
