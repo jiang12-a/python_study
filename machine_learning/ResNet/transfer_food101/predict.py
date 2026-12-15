@@ -31,7 +31,7 @@ checkpoint = torch.load(r"/Users/j/Desktop/python_study/machine_learning/ResNet/
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
 
-classes = get_classes(r"/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/test/test.json")
+classes = get_classes(r"/Users/j/Desktop/datasets/Food101/test/test.json")
 
 THRESHOLD = 0.5
 def predict_folder(folder_path):

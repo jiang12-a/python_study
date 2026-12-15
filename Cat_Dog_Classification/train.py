@@ -11,7 +11,7 @@ torch.manual_seed(42)
 generator = torch.Generator().manual_seed(42)
 
 device = torch.device("mps")
-data_dir = "/Users/j/Desktop/python_study/Cat_Dog_Classification/PetImages "
+data_dir = "/Users/j/Desktop/datasets/Cat_Dog_Classification/PetImages"
 
 #计算数据集的均值（mean）和标准差（std）
 calc_transform = transforms.Compose([

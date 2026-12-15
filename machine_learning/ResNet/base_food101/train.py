@@ -77,10 +77,10 @@ def main():
         transforms.Normalize((0.5593, 0.4436, 0.3269), (0.2580, 0.2629, 0.2657))
     ])
 
-    train_root = ("/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/test")
-    train_json = ("/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/test/test.json")
-    val_root = ("/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/val")
-    val_json = ("/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/val/val.json")
+    train_root = ("/Users/j/Desktop/datasets/Food101/test")
+    train_json = ("/Users/j/Desktop/datasets/Food101/test/test.json")
+    val_root = ("/Users/j/Desktop/datasets/Food101/val")
+    val_json = ("/Users/j/Desktop/datasets/Food101/val/val.json")
 
     train_dataset = Food101Dataset(root_dir = train_root , json_file = train_json , transform = train_transform)
     val_dataset = Food101Dataset(root_dir = val_root , json_file = val_json , transform = val_transform)

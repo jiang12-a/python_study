@@ -31,8 +31,8 @@ class MeanStdDataset(torch.utils.data.Dataset):
 
 
 dataset = MeanStdDataset(
-    root_dir="/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/test",
-    json_file="/Users/j/Desktop/python_study/machine_learning/ResNet/base_food101/Food101/test/test.json"
+    root_dir="/Users/j/Desktop/datasets/Food101/test",
+    json_file="/Users/j/Desktop/datasets/Food101/test/test.json"
 )
 loader = DataLoader(dataset, batch_size = 64, shuffle = False)
 

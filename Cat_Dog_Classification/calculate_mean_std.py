@@ -2,7 +2,7 @@ import torch
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
-data_dir = r"/Users/j/Desktop/python_study/Cat_Dog_Classification/PetImages"
+data_dir = r"/Users/j/Desktop/datasets/Cat_Dog_Classification/PetImages"
 
 calc_transform = transforms.Compose([
     transforms.Resize((64,64)),
